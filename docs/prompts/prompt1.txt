@@ -1,0 +1,4 @@
+We are trying to build a webpage using django which takes in images of passport or a governament ID as input and gives back a csv file containing users full name, ID number
+
+Write one view to render this webpage
+Write another view takes in images as input, passes the data to chatgpt API to extract user details from it and responds with a csv of user data

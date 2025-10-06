@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ID Data Extractor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 50px auto;
+      text-align: center;
+      background: #f8f9fa;
+      color: #222;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 32px 24px;
+    }
+    h2 {
+      margin-bottom: 24px;
+      color: #007bff;
+    }
+    .drop-box {
+      border: 2px dashed #007bff;
+      border-radius: 10px;
+      background: #e9f3ff;
+      padding: 40px 20px;
+      margin-bottom: 24px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+    }
+    .drop-box.dragover {
+      border-color: #0056b3;
+      background: #d0e7ff;
+    }
+    .drop-box input[type="file"] {
+      display: none;
+    }
+    .drop-box-label {
+      font-size: 1.1em;
+      color: #007bff;
+      font-weight: 500;
+      pointer-events: none;
+      user-select: none;
+    }
+    button {
+      padding: 12px 28px;
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 1em;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #message {
+      margin-top: 20px;
+      font-size: 1em;
+      color: #333;
+      min-height: 24px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Upload Passport or Government ID</h2>
+  <form id="upload-form" enctype="multipart/form-data">
+    <div class="drop-box" id="drop-box">
+      <span class="drop-box-label" id="drop-box-label">Drop the files here or click to select</span>
+      <input type="file" name="images" id="file-input" multiple accept="image/*" required />
+    </div>
+    <button type="submit">Extract Data</button>
+  </form>
+  <div id="message"></div>
+
+  <script>
+    const dropBox = document.getElementById('drop-box');
+    const fileInput = document.getElementById('file-input');
+    const dropBoxLabel = document.getElementById('drop-box-label');
+
+    // Click on drop box opens file dialog
+    dropBox.addEventListener('click', () => fileInput.click());
+
+    // Drag over styling
+    dropBox.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropBox.classList.add('dragover');
+    });
+    dropBox.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dropBox.classList.remove('dragover');
+    });
+    dropBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropBox.classList.remove('dragover');
+      fileInput.files = e.dataTransfer.files;
+      updateLabel();
+    });
+
+    // Update label on file select
+    fileInput.addEventListener('change', updateLabel);
+
+    function updateLabel() {
+      if (fileInput.files.length > 0) {
+        dropBoxLabel.textContent = `${fileInput.files.length} file(s) selected`;
+      } else {
+        dropBoxLabel.textContent = "Drop the files here or click to select";
+      }
+    }
+
+    document.getElementById("upload-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const msg = document.getElementById("message");
+      msg.textContent = "Processing... please wait.";
+
+      const response = await fetch("/process-images/", {
+        method: "POST",
+        body: formData
+      });
+
+      if (response.ok) {
+        const blob = await response.blob();
+        const link = document.createElement("a");
+        link.href = window.URL.createObjectURL(blob);
+        link.download = "user_data.csv";
+        link.click();
+        msg.textContent = "CSV downloaded successfully!";
+      } else {
+        let error = "Something went wrong.";
+        try {
+          const errJson = await response.json();
+          error = errJson.error || error;
+        } catch {}
+        msg.textContent = "Error: " + error;
+      }
+    });
+  </script>
+</body>
+</html>
