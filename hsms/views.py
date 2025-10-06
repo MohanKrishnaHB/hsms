@@ -7,7 +7,7 @@ from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
 from openai import OpenAI
 
-from hsms.const import OPEN_API_KEY
+from hsms.key import OPEN_API_KEY
 from pdf2image import convert_from_bytes
 
 client = OpenAI(api_key=OPEN_API_KEY)  # use env var in production
